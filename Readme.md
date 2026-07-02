@@ -1,5 +1,7 @@
 # ✨ VibeBot
 
+> **🌐 Live app:** https://openrouter-ai-chatbot.streamlit.app
+
 A sassy, emoji-loving AI chatbot built with **Streamlit** and **OpenRouter**.
 Ask anything, drop in a picture, or hit one of the quick-action chips to get
 a roast / joke / fun fact / story.
@@ -46,6 +48,8 @@ streamlit run app.py
 Then open http://localhost:8501.
 
 ## Deploy on Streamlit Community Cloud (free)
+
+**🚀 Live demo:** https://openrouter-ai-chatbot.streamlit.app
 
 1. Push this folder to a public GitHub repo.
 2. Go to https://share.streamlit.io and sign in with GitHub.
