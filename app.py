@@ -34,7 +34,9 @@ logo_url = file_to_data_url(ASSETS / "logo.png")
 # ---------------------------------------------------------------------------
 # Setup
 # ---------------------------------------------------------------------------
-load_dotenv()
+# Explicitly load .env from the script directory so the key is found
+# regardless of the cwd Streamlit was launched from.
+load_dotenv(dotenv_path=Path(__file__).parent / ".env")
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 URL = "https://openrouter.ai/api/v1/chat/completions"
 
@@ -332,13 +334,27 @@ for msg in st.session_state.messages[1:]:
 # API call
 # ---------------------------------------------------------------------------
 def call_openrouter(history: list[dict], model: str) -> dict:
+    if not API_KEY:
+        raise RuntimeError(
+            "OPENROUTER_API_KEY is not set. Add it to a .env file next to app.py "
+            "or set the environment variable, then restart Streamlit."
+        )
     headers = {
         "Authorization": f"Bearer {API_KEY}",
         "Content-Type": "application/json",
+        # OpenRouter recommends these for app attribution / ranking
+        "HTTP-Referer": "https://github.com/nomanpathan485/openrouter-ai-chatbot",
+        "X-Title": "VibeBot",
     }
     payload = {"model": model, "messages": history}
     resp = requests.post(URL, headers=headers, json=payload, timeout=60)
-    resp.raise_for_status()
+    # Always raise with a readable body so a 401/429 shows up clearly in the UI
+    try:
+        resp.raise_for_status()
+    except requests.HTTPError:
+        raise RuntimeError(
+            f"OpenRouter {resp.status_code}: {resp.text[:400]}"
+        ) from None
     return resp.json()
 
 
@@ -384,5 +400,7 @@ if user_text:
                 st.session_state.messages.append({"role": "assistant", "content": reply})
             except requests.HTTPError as e:
                 st.error(f"API error ({e.response.status_code}): `{e.response.text[:200]}`")
+            except RuntimeError as e:
+                st.error(f"⚠️ {e}")
             except Exception as e:
                 st.error(f"Something broke: `{e}`")
